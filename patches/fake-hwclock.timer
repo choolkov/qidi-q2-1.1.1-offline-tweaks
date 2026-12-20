@@ -1,0 +1,10 @@
+[Unit]
+Description=Periodically save system clock (no RTC)
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=10min
+Unit=fake-hwclock-save.service
+
+[Install]
+WantedBy=timers.target

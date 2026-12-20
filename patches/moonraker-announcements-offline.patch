@@ -1,0 +1,25 @@
+--- /home/mks/moonraker/moonraker/components/announcements.py.bak-20261220-174258	2026-01-09 10:05:48.000000000 +0300
++++ /home/mks/moonraker/moonraker/components/announcements.py	2026-12-20 17:42:58.826636347 +0300
+@@ -41,6 +41,7 @@
+         )
+         self.request_lock = asyncio.Lock()
+         self.dev_mode = config.getboolean("dev_mode", False)
++        self.enabled = config.getboolean("enable", True)
+         self.subscriptions: Dict[str, RssFeed] = {
+             "moonraker": RssFeed("moonraker", self.entry_mgr, self.dev_mode),
+             "klipper": RssFeed("klipper", self.entry_mgr, self.dev_mode)
+@@ -102,9 +103,14 @@
+             await self.entry_mgr.initialize()
+             for sub in self.subscriptions.values():
+                 await sub.initialize()
++        if not self.enabled:
++            logging.info("Announcements component disabled")
++            return
+         self.update_timer.start()
+ 
+     async def _handle_update_timer(self, eventtime: float) -> float:
++        if not self.enabled:
++            return self.eventloop.NEVER
+         changed = False
+         entries: List[Dict[str, Any]] = []
+         async with self.request_lock:

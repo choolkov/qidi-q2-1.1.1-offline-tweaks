@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.bak
+*.orig
+*.rej
+*.log
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+/tmp/
+
+progress.md
+offline-check-plan.md
+*-notes.md
+

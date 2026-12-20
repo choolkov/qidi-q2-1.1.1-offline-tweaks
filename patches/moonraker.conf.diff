@@ -1,0 +1,9 @@
+--- /home/mks/printer_data/config/moonraker.conf.bak-20261220-174258	2026-01-09 10:15:09.000000000 +0300
++++ /home/mks/printer_data/config/moonraker.conf	2026-12-20 17:42:59.074645832 +0300
+@@ -34,3 +34,6 @@
+ frame_path: /tmp/timelapse/printer
+ 
+ 
++
++[announcements]
++enable: False

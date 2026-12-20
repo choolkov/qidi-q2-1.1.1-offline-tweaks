@@ -1,0 +1,11 @@
+--- /etc/init.d/rockchip.sh.bak-20261220-175852	2023-10-27 08:25:16.000000000 +0300
++++ /etc/init.d/rockchip.sh	2026-12-20 17:58:52.435290609 +0300
+@@ -188,7 +188,7 @@
+ [ -e /usr/lib/aarch64-linux-gnu/ ] && ln -Tsf lib /usr/lib64
+ 
+ # sync system time
+-hwclock --systohc
++hwclock --systohc || true
+ 
+ # read mac-address from efuse
+ # if [ "$BOARDNAME" == "rk3288-miniarm" ]; then

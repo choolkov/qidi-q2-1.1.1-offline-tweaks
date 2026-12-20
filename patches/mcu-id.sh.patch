@@ -1,0 +1,16 @@
+--- /root/mcu-id.sh.bak-20261220-175852	2026-01-09 10:15:08.000000000 +0300
++++ /root/mcu-id.sh	2026-12-20 17:59:33.257876379 +0300
+@@ -61,6 +61,7 @@
+ if [ -d "/home/mks/printer_data/logs" ]; then
+ 		cd "/home/mks/printer_data/logs" && \
+     	ls -1 klippy.log.* 2>/dev/null | sort -r | tail -n +3 | xargs -r rm -f
++fi
+ 
+ # 删除ui多余日志信息
+ if [ -d "/root/makerbase-client" ]; then
+@@ -69,4 +70,4 @@
+ 
+ #	rm /home/mks/klipper_logs/klippy.log.* -f
+ fi
+-
++exit 0

@@ -1,0 +1,6 @@
+[Unit]
+Description=Save system clock (no RTC)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/fake-hwclock save

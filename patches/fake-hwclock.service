@@ -1,0 +1,16 @@
+[Unit]
+Description=Restore/save system clock (no RTC)
+DefaultDependencies=no
+Wants=local-fs.target
+After=local-fs.target
+Before=sysinit.target time-set.target shutdown.target klipper.service moonraker.service ntp.service
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/fake-hwclock load
+ExecStop=/usr/local/sbin/fake-hwclock save
+RemainAfterExit=yes
+
+[Install]
+WantedBy=sysinit.target

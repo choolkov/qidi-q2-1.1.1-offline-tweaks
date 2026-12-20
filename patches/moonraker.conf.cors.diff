@@ -1,0 +1,20 @@
+--- /home/mks/printer_data/config/moonraker.conf.bak-20261220-175808	2026-12-20 17:42:59.074645832 +0300
++++ /home/mks/printer_data/config/moonraker.conf	2026-12-20 17:58:08.787599536 +0300
+@@ -13,14 +13,11 @@
+     FE80::/10
+     ::1/128
+ cors_domains:
++    http://localhost
++    http://127.0.0.1
++    http://<printer-ip>
+     http://*.lan
+     http://*.local
+-    https://my.mainsail.xyz
+-    http://my.mainsail.xyz
+-    https://app.fluidd.xyz
+-    http://app.fluidd.xyz
+-    http://*.qidi3dprinter.com
+-    https://*.qidi3dprinter.com
+ 
+ [octoprint_compat]
+ 
