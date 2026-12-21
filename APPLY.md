@@ -26,6 +26,8 @@ ssh mks@<printer-ip>
 systemctl is-active klipper moonraker klipper-mcu crowsnest ntp makerbase-client
 systemctl is-enabled QIDILink-client.service
 systemctl is-active QIDILink-client.service
+systemctl is-enabled makerbase-mac.service
+systemctl is-active makerbase-mac.service
 systemctl --failed
 pgrep -a frpc || true
 sha256sum /home/mks/QD_Q2/bin/client
@@ -135,6 +137,18 @@ pgrep -a frpc                                  # пусто
 
 Drop-in `qidilink-client-offline.dropin.conf` в репозитории оставлен как историческая копия; на хосте он не нужен, если юнит замаскирован.
 
+### 3.5 makerbase-mac: отключение проверки MAC на eth0
+
+Не трогайте `/root/.set_mac.sh` и `makerbase-client.service`.
+
+```bash
+sudo sh makerbase-mac-disable.sh apply
+```
+
+Скрипт снимает baseline (состояние юнита и хэш скрипта), останавливает и отключает юнит **без маскировки**, затем проверяет результат. Ожидается `is-active=inactive`, `is-enabled=disabled`, процесса `.set_mac.sh` нет. Юнит смотрит только `eth0` и не влияет на Wi‑Fi, Klipper или печать; правки файлов на хосте нет, меняется только состояние systemd.
+
+Режим `sudo sh makerbase-mac-disable.sh check` показывает состояние без изменений. Если юнит уже замаскирован, скрипт остановится с сообщением — сначала `sudo systemctl unmask makerbase-mac.service`.
+
 ## 4. Патч клиента дисплея
 
 Клонируйте внешний репозиторий **вне** этого репозитория:
@@ -170,6 +184,8 @@ sudo systemctl restart makerbase-client.service
 systemctl is-active klipper moonraker klipper-mcu crowsnest ntp fake-hwclock fake-hwclock.timer makerbase-client
 systemctl is-enabled QIDILink-client.service
 systemctl is-active QIDILink-client.service
+systemctl is-enabled makerbase-mac.service
+systemctl is-active makerbase-mac.service
 systemctl --failed
 pgrep -a frpc || true
 sha256sum /home/mks/QD_Q2/bin/client
@@ -185,6 +201,7 @@ for s in gaierror "Failed to update subscription" ERROR Traceback; do printf '%s
 
 - все core-сервисы `active`, `systemctl --failed` пусто;
 - `QIDILink-client.service` = `masked/inactive`, `frpc` отсутствует;
+- `makerbase-mac.service` = `disabled/inactive`, процесса `.set_mac.sh` нет, `makerbase-client.service` остаётся active;
 - `/server/info`: `klippy_state=ready`, `failed_components=[]`, `warnings=[]`;
 - `/printer/info`: `state=ready`;
 - хэш клиента `cab53c0e…`;
@@ -194,6 +211,7 @@ for s in gaierror "Failed to update subscription" ERROR Traceback; do printf '%s
 
 - Клиент: `python3 tools/patch_client.py --path /home/mks/QD_Q2/bin/client --restore` из внешнего репозитория, затем `sudo systemctl restart makerbase-client.service`.
 - QIDILink: `sudo systemctl unmask QIDILink-client.service`, восстановить unit из бэкапа, вернуть drop-in при необходимости, `sudo systemctl daemon-reload`.
+- makerbase-mac: `sudo sh makerbase-mac-disable.sh restore` (эквивалентно `sudo systemctl enable --now makerbase-mac.service`).
 - Остальные файлы: восстановить соответствующие `*.bak-<timestamp>`, затем перезапустить затронутые сервисы.
 - Полные команды и бэкапы — в `patches/README.md`.
 
@@ -202,7 +220,7 @@ for s in gaierror "Failed to update subscription" ERROR Traceback; do printf '%s
 Можно передать агенту следующий промпт:
 
 ```text
-Прочитай AGENTS.md и APPLY.md в этом репозитории. Сначала выполни только read-only проверки из раздела 1 и покажи результат. Ничего не меняй на принтере без моего явного подтверждения. После подтверждения применяй шаги 2–4 по порядку, сохраняя бэкапы и не перезаписывая стоковые *.bak. Не трогай makerbase-client.service и /root/.set_mac.sh. Не добавляй в git пароли, ключи, бинарники QIDI, копию внешнего репозитория и локальные заметки. В конце выполни чеклист из раздела 5 и сообщи о любых расхождениях.
+Прочитай AGENTS.md и APPLY.md в этом репозитории. Сначала выполни только read-only проверки из раздела 1 и покажи результат. Ничего не меняй на принтере без моего явного подтверждения. После подтверждения применяй шаги 2–4 по порядку (включая 3.5), сохраняя бэкапы и не перезаписывая стоковые *.bak. Не трогай makerbase-client.service и /root/.set_mac.sh. Не добавляй в git пароли, ключи, бинарники QIDI, копию внешнего репозитория и локальные заметки. В конце выполни чеклист из раздела 5 и сообщи о любых расхождениях.
 ```
 
 Агент обязан соблюдать `AGENTS.md`: принтер меняется только по явной просьбе, коммит/push — тоже только по явной просьбе.

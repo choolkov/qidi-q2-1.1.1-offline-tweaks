@@ -21,12 +21,14 @@
 - Журналы: лимиты journald и очистка старых логов.
 - `QIDILink-client.service` (клиент мобильного приложения): замаскирован (`masked/inactive`), не запускается ни при ONLY LAN ON, ни при ONLY LAN OFF; `frpc` нет. Host drop-in отключён как избыточный, копия остаётся в `patches/`.
 - `makerbase-client.service`: приложение дисплея, оставлено `enabled/active`; отключать нельзя.
+- `makerbase-mac.service` (стоковая проверка MAC на `eth0`): остановлен и отключён (`inactive/disabled`) — убрал ежесекундный спам `waiting for new ip then to check mac` в syslog и лишние ~10 мин CPU в сутки. `/root/.set_mac.sh` не менялся.
 - Бинарник `/home/mks/QD_Q2/bin/client` пропатчен по 4 точкам; источник: https://github.com/choolkov/qidi-q2-1.1.1-client-faststart.
 
 ## Важно
 
 - В репозитории нет проприетарных бинарников QIDI; клиентский патч подключён только внешней ссылкой.
 - Патч клиента и маскировка `QIDILink-client` не конфликтуют: первый убирает облачные вызовы внутри `mksclient`, второй запрещает запуск `frpc` независимо от переключателя ONLY LAN.
+- Отключение `makerbase-mac.service` не затрагивает `makerbase-client.service` (дисплей) и Wi‑Fi: скрипт работает только с `eth0`. Маска не ставилась — юнит можно вернуть через `patches/makerbase-mac-disable.sh restore`.
 - Пароли, токены и реальные адреса хостов в репозиторий не добавляются.
 - Локальные заметки (`progress.md`, `offline-check-plan.md`, `patches/*-notes.md`) в git не добавляются.
 

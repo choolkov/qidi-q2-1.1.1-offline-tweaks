@@ -53,6 +53,18 @@ enable: False
 
 Проверка: `systemctl is-enabled QIDILink-client.service` = `masked`, `systemctl is-active QIDILink-client.service` = `inactive`, `pgrep -a frpc` — пусто.
 
+## Проверка MAC (makerbase-mac)
+
+| Файл | Куда применяется | Результат |
+| --- | --- | --- |
+| `makerbase-mac-disable.sh` | выполняется на хосте от root | `makerbase-mac.service` = `inactive/disabled`; `/root/.set_mac.sh` не меняется |
+
+Стоковый `/root/.set_mac.sh` запускается юнитом `makerbase-mac.service` и в цикле пишет в syslog `waiting for new ip then to check mac`, когда `eth0` без IPv4. Юнит не относится к печатающему стеку: он смотрит только `eth0`, поэтому на Wi‑Fi, Klipper и Moonraker не влияет. `makerbase-client.service` (дисплей) не трогается.
+
+Скрипт поддерживает три режима: `apply` (по умолчанию — baseline, `stop` + `disable`, проверка), `check` (только read-only состояние) и `restore` (`enable --now`). Маска не ставится: юнит остаётся `disabled`, а не `masked`.
+
+Проверка: `systemctl is-active makerbase-mac.service` = `inactive`, `systemctl is-enabled makerbase-mac.service` = `disabled`, процесса `.set_mac.sh` нет, `makerbase-client.service` active.
+
 ## Клиент дисплея
 
 Источник: https://github.com/choolkov/qidi-q2-1.1.1-client-faststart
